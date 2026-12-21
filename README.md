@@ -24,10 +24,14 @@ python -m venv .venv-funasr
 
 macOS / Linux 请用 `python3 -m venv .venv-funasr`，随后执行 `source .venv-funasr/bin/activate` 和 `python -m pip install -r requirements.txt`，启动时保持虚拟环境激活。
 
-- 重新启动工作台，在「设置 → 语音模型」下载 SenseVoice，完成后上传 MP3、M4A 或 WAV，选择模型并开始转录。
+- 重新启动工作台，在「设置 → 语音模型」下载 SenseVoice，完成后点击「上传音频 / 视频」，选择 MP3、M4A 或 WAV，选择模型并开始转录。
 - 在「设置 → AI 总结模型」添加自己的模型、接口地址和密钥，选择结构化总结或 QA 总结，点击「生成总结」。模型服务可能收费。
 - 点击文稿定位原音。切换文稿或总结历史可查看不同版本。播放进度与重点标记保存在当前浏览器。
 - 退出时在终端按 Ctrl+C。升级前请备份 audio 文件夹，包含隐藏的历史数据库。
+
+## 导入视频
+
+点击「上传音频 / 视频」，可选 MP4、MOV、M4V、MKV、WebM、AVI、WMV、FLV、MPEG、MPG、TS、MTS、M2TS 或 3GP。单文件最大 2 GB，需要 FFmpeg。工作台在本机提取第一条音轨，保存为同名 M4A（AAC），可照常转录、生成章节和总结。源视频不变，转换结束或失败时清理临时文件。请预留临时存储空间。如已有同名 M4A，请改名后再导入。局域网访问仍为只读。
 
 ## 数据说明
 

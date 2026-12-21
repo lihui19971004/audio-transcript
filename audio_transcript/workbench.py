@@ -19,7 +19,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import history, library, models, profiles, usage
+from . import history, library, models, profiles, usage, uploads
 from sqlite3 import Error as DatabaseError
 from .config import (asr_settings, llm_settings, mask_secret, update_env_file,
                      volc_asr_settings)
@@ -448,24 +448,11 @@ class Handler(BaseHTTPRequestHandler):
         query = urllib.parse.parse_qs(url.query)
         name = query.get("name", [""])[0]
         folder = library.locate(AUDIO_DIR, query.get("folder", [""])[0], folder=True)
-        path = folder / library.validate(name)
-        if path.suffix.lower() not in FORMATS:
-            raise ValueError("仅支持 MP3、M4A、WAV 音频文件")
-        if path.exists():
-            raise ValueError("同名文件已存在，请先删除或改名")
         length = int(self.headers.get("Content-Length", 0))
         if not 0 < length <= MAX_UPLOAD_SIZE:
             raise ValueError("文件大小无效或超过 2GB 上限")
-        AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as file:
-            remaining = length
-            while remaining:
-                block = self.rfile.read(min(256 * 1024, remaining))
-                if not block:
-                    break
-                file.write(block)
-                remaining -= len(block)
-        self.respond(200, {"name": path.relative_to(AUDIO_DIR).as_posix()})
+        path, video = uploads.import_recording(folder, name, self.rfile, length)
+        self.respond(200, {"name": path.relative_to(AUDIO_DIR).as_posix(), "extracted": video})
 
     def do_GET(self):
         if not self.authorized():

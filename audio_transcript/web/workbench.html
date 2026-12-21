@@ -292,8 +292,8 @@ body.shared .toolbar{grid-template-columns:1fr}
 </style>
 <aside>
   <div class="brand"><svg class="logo" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4M7 6v12M12 2v20M17 7v10M22 10v4"/></svg><h1>录音工作台</h1></div>
-  <button id="upload-btn" class="primary">＋　上传录音</button>
-  <input type="file" id="upload-input" accept=".mp3,.m4a,.wav" hidden>
+  <button id="upload-btn" class="primary">＋　上传音频 / 视频</button>
+  <input type="file" id="upload-input" accept=".mp3,.m4a,.wav,.mp4,.mov,.m4v,.mkv,.webm,.avi,.wmv,.flv,.mpeg,.mpg,.ts,.mts,.m2ts,.3gp" hidden>
   <div class="library">我的录音 <span id="total"></span><button id="new-folder">＋ 文件夹</button></div>
   <div id="folder-path" class="hint"></div>
   <input type="search" id="search" aria-label="搜索录音、文稿和总结" placeholder="搜索录音、文稿、总结…">
@@ -1496,7 +1496,7 @@ function renderFiles(){
   const files=$('files'), query=$('search').value.trim().toLowerCase();
   files.replaceChildren();
   $('total').textContent=config.recordings.length;
-  $('upload-btn').title='上传至 '+(folder||'根目录');
+  $('upload-btn').title='上传至 '+(folder||'根目录')+' · 视频仅保留第一条音轨 · 最大 2GB';
   $('folder-path').textContent='当前目录 · '+(folder||'根目录');
   $('new-folder').title='在 '+(folder||'根目录')+' 下新建文件夹';
   if(!query){folderRow('',0);return;}
@@ -1655,7 +1655,10 @@ $('upload-btn').onclick = () => $('upload-input').click();
 $('upload-input').onchange = () => task(async () => {
   const file = $('upload-input').files[0];
   if (!file) return;
-  $('status').textContent = '正在上传 ' + file.name + '…';
+  $('upload-input').value = '';
+  if(!file.size || file.size>2*1024**3) throw Error('文件大小无效或超过 2GB 上限');
+  const video=!/\.(mp3|m4a|wav)$/i.test(file.name);
+  $('status').textContent = video ? '正在导入视频并提取音轨，仅保留音频…' : '正在上传 ' + file.name + '…';
   const result = await fetch('/api/upload?folder='+encodeURIComponent(folder)+'&name=' + encodeURIComponent(file.name), {
     method: 'POST',
     headers: {'Content-Type': 'application/octet-stream'},
@@ -1663,13 +1666,12 @@ $('upload-input').onchange = () => task(async () => {
   });
   const body = await result.json();
   if (!result.ok) throw Error(body.error);
-  $('upload-input').value = '';
   config=await api('config');
   resetSearch();
   selection = body.name;
   expand(parentOf(selection));
   selectAudio(); await load();
-  $('status').textContent = '已上传 ' + body.name;
+  $('status').textContent = (body.extracted?'已提取音轨，仅保存音频 · ':'已上传 ') + body.name;
 });
 $('model').onchange = () => {languages();refreshPlan();};
 $('original').onclick = () => task(()=>showDraft(versions.find(v=>v.engine==='existing')));
