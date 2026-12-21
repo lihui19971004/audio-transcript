@@ -47,7 +47,7 @@ def _mscope(filename: str) -> str:
     return f"https://modelscope.cn/api/v1/models/iic/{PARAFORMER_TORCH_MODEL}/repo?{query}"
 
 
-SENSEVOICE_REPO = "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
+SENSEVOICE_REPO = "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
 PARAFORMER_ONNX_REPO = "csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14"
 SILERO_VAD_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
 
