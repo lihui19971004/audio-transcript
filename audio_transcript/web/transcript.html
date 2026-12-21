@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@ · 同步文稿</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, 'Microsoft YaHei', sans-serif;
+    --paper: #faf9f5; --ink: #242820; --rule: #a8afa4; --active: #dcece1; --accent: #285d43; }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #1b201d; --ink: #f1f2e9; --rule: #747d74; --active: #304c3d; --accent: #a8d7b7; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  main { max-width: 56rem; height: 100dvh; margin: auto; display: flex; flex-direction: column; }
+  header { padding: 1.1rem 1.25rem .9rem; border-bottom: 1px solid var(--rule); }
+  h1 { margin: 0 0 .35rem; font-size: 1.6rem; }
+  p { margin: .35rem 0 .85rem; overflow-wrap: anywhere; }
+  audio { display: block; width: 100%; }
+  label { display: inline-flex; gap: .45rem; align-items: center; margin-top: .65rem; }
+  input { accent-color: var(--accent); }
+  .settings, .speeds { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .45rem; }
+  .settings { margin-top: .65rem; gap: .45rem 1rem; }
+  .settings label { margin-top: 0; }
+  .speeds button { color: inherit; background: transparent; font: inherit; cursor: pointer;
+    border: 1px solid var(--rule); border-radius: .3rem; padding: .2rem .45rem; }
+  .speeds button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  ol { list-style: none; padding: .5rem .85rem 1rem; margin: 0; overflow: auto; min-height: 0; }
+  .segment { appearance: none; width: 100%; display: grid; grid-template-columns: 5.25rem minmax(0, 1fr);
+    gap: .5rem; background: transparent; color: inherit; border: 0; border-inline-start: 3px solid transparent;
+    border-radius: .3rem; padding: .7rem .65rem; text-align: start; font: inherit; line-height: 1.65; cursor: pointer; }
+  .segment:hover { background: color-mix(in srgb, var(--active), transparent 40%); }
+  .segment[aria-current="true"] { background: var(--active); border-inline-start-color: var(--accent); }
+  .segment:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  time { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .segment span { overflow-wrap: anywhere; }
+  .char.is-playing { color: #332900; background: #fff2b5; border-radius: .15em; }
+  .segment[aria-current="true"] { background: color-mix(in srgb, var(--active), var(--paper) 50%); }
+  #error { margin: .5rem 0 0; }
+  main:has(.qa-panel) { max-width: 100rem; }
+  .reading { display: flex; flex: 1; min-height: 0; }
+  .reading > ol { flex: 1; min-width: 0; }
+  .qa-panel { flex: 1; min-width: 0; min-height: 0; display:flex; flex-direction:column;
+    border-left: 1px solid var(--rule); padding: .75rem; }
+  .qa-panel h2,.qa-panel h3 { margin: 0 0 .5rem; font-size: 1rem; }
+  .qa-grid { flex:1; min-height:0; display:grid; grid-template-columns:minmax(7rem, .55fr) minmax(0, 1fr); gap:.75rem; }
+  .qa-grid nav,.qa-answers { overflow:auto; overflow-wrap:anywhere; }
+  .qa-grid nav { border-right:1px solid var(--rule); padding-right:.5rem; }
+  .qa-grid nav h3 { color:#5b39c7; font-weight:700; margin:1rem 0 .3rem; }
+  .qa-grid nav h3:first-child { margin-top:0; }
+  .qa-grid nav a { display:block; padding:.35rem 0; color:#000; text-decoration:none; }
+  .qa-grid nav a:hover,.qa-grid nav a:focus-visible { text-decoration:underline; }
+  @media (prefers-color-scheme: dark) {
+    .qa-grid nav h3 { color:#c3afff; }
+    .qa-grid nav a { color:var(--ink); }
+  }
+  .qa-grid article { padding:.5rem; border-bottom:1px solid var(--rule); }
+  .qa-grid article:target { background:var(--active); }
+  .qa-grid article p { white-space:pre-line; }
+  @media (max-width: 48rem) { .reading { flex-direction:column; } .qa-panel { flex:1; border-left:0; border-top:1px solid var(--rule); } }
+  @media (max-width: 32rem) { .segment { grid-template-columns: 1fr; gap: 0; } }
+</style>
+<main>
+  <header>
+    <h1>同步文稿</h1>
+    <p>@@TITLE@@</p>
+    <audio controls preload="metadata" src="@@AUDIO@@"></audio>
+    <div class="settings">
+      <div class="speeds" role="group" aria-label="播放速度">
+        <span>倍速</span>
+        <button type="button" data-rate="0.75" aria-pressed="false">0.75×</button>
+        <button type="button" data-rate="1" aria-pressed="true">1×</button>
+        <button type="button" data-rate="1.25" aria-pressed="false">1.25×</button>
+        <button type="button" data-rate="1.5" aria-pressed="false">1.5×</button>
+        <button type="button" data-rate="1.75" aria-pressed="false">1.75×</button>
+        <button type="button" data-rate="2" aria-pressed="false">2×</button>
+      </div>
+      <label><input type="checkbox" id="follow" checked> 跟随播放滚动</label>
+    </div>
+    <p id="error" hidden role="status">音频无法播放。请将 HTML 和原始音频放在同一文件夹，并用浏览器打开。</p>
+  </header>
+  <div class="reading"><ol aria-label="点击文稿可跳到对应时间">
+    @@ROWS@@
+  </ol>@@QA@@</div>
+</main>
+<script>
+  const audio = document.querySelector('audio');
+  const follow = document.querySelector('#follow');
+  const error = document.querySelector('#error');
+  const transcript = document.querySelector('ol');
+  for (const button of document.querySelectorAll('[data-source]')) {
+    button.addEventListener('click', () => {
+      audio.currentTime = Number(button.dataset.source);
+      audio.play().catch(() => { if (audio.error) error.hidden = false; });
+      sync();
+    });
+  }
+  for (const edge of ['afterbegin', 'beforeend']) {
+    transcript.insertAdjacentHTML(edge, '<li aria-hidden="true" style="height:var(--center-space,0px)"></li>');
+  }
+  const segments = Array.from(transcript.querySelectorAll('button'), button => ({
+    button, start: Number(button.dataset.start), end: Number(button.dataset.end),
+  }));
+  let active = null;
+  let chars = [];
+  let currentChar = null, pair = null;
+  let frame = 0;
+  const speeds = [...document.querySelectorAll('[data-rate]')];
+  for (const button of speeds) {
+    button.addEventListener('click', () => { audio.playbackRate = Number(button.dataset.rate); });
+  }
+  audio.addEventListener('ratechange', () => {
+    for (const button of speeds) {
+      button.setAttribute('aria-pressed', Number(button.dataset.rate) === audio.playbackRate);
+    }
+  });
+
+  function sync() {
+    const now = audio.currentTime;
+    const current = segments.findLast(segment => segment.start <= now && now < segment.end) ?? null;
+    if (current !== active) {
+      active?.button.removeAttribute('aria-current');
+      active = current;
+      chars = active ? [...active.button.querySelectorAll('[data-at]')].map(node => ({
+        node, at: Number(node.dataset.at), until: Number(node.dataset.until ?? active.end),
+      })) : [];
+      active?.button.setAttribute('aria-current', 'true');
+    }
+    let low = 0, high = chars.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if (chars[mid].at <= now) low = mid + 1;
+      else high = mid;
+    }
+    const candidate = chars[low - 1];
+    const next = candidate && now < candidate.until ? candidate.node : null;
+    const other = next && (chars[low]?.until === candidate.until ? chars[low] :
+                  chars[low-2]?.until === candidate.until ? chars[low-2] : null)?.node;
+    if (next !== currentChar || pair !== other) {
+      currentChar?.classList.remove('is-playing');
+      pair?.classList.remove('is-playing');
+      pair = other;
+      pair?.classList.add('is-playing');
+      currentChar = next;
+      currentChar?.classList.add('is-playing');
+    }
+    followTranscript();
+  }
+
+  function followTranscript(force = false) {
+    const target = currentChar ?? active?.button.querySelector('time');
+    if (!follow.checked || !target) return;
+    const word = target.getBoundingClientRect();
+    const pane = transcript.getBoundingClientRect();
+    const height = transcript.clientHeight;
+    if (!height) return;
+    const position = word.top + word.height / 2 - pane.top - transcript.clientTop;
+    if (force || position < height * .12 || position > height * .82) {
+      transcript.scrollTop += position - height * .28;
+    }
+  }
+  new ResizeObserver(() => {
+    transcript.style.setProperty('--center-space', transcript.clientHeight / 2 + 'px');
+    followTranscript();
+  }).observe(transcript);
+
+  function tick() {
+    sync();
+    frame = audio.paused || audio.ended ? 0 : requestAnimationFrame(tick);
+  }
+
+  for (const event of ['play','playing','ratechange','seeking','seeked','pause','ended']) {
+    audio.addEventListener(event, () => { cancelAnimationFrame(frame); tick(); });
+  }
+
+  transcript.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    audio.currentTime = Number(event.target.closest('[data-at]')?.dataset.at ?? button.dataset.start);
+    audio.play().catch(() => { if (audio.error) error.hidden = false; });
+    sync();
+  });
+  follow.addEventListener('change', () => followTranscript(true));
+  for (const event of ['timeupdate', 'seeking', 'seeked', 'loadedmetadata', 'pause', 'ended']) {
+    audio.addEventListener(event, sync);
+  }
+  audio.addEventListener('error', () => { error.hidden = false; });
+  if (audio.error) error.hidden = false;
+</script>
+</html>

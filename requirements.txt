@@ -1,0 +1,13 @@
+# 核心运行时依赖（Python 3.11+）。
+# 完整声明见 pyproject.toml；推荐用 `pip install -e .` 安装。
+# FFmpeg 是独立的系统依赖，见 README.md。
+numpy>=1.26
+rapidfuzz>=3
+sherpa-onnx>=1.11
+
+# 可选：Paraformer Large PyTorch 后端（约 880MB 模型 + torch）。
+# 也可以 `pip install -e ".[paraformer-torch]"` 安装。
+# funasr>=1.4
+# modelscope>=1.35
+# torch>=2.1
+# torchaudio>=2.1

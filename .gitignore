@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local tooling and permission-repair artifacts
+.dsh-acl-recovery/
+.venv*/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large models and private recordings/outputs
+# Remove the last two rules if you intentionally version sample data.
+models/
+audio/
+
+templates.json
+*.log
+*.zip

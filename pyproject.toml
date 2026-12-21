@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audio-transcript"
+dynamic = ["version"]
+description = "本地录音转写 + AI 总结工作台（对标讯飞听见）"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "audio-transcript contributors" }]
+keywords = ["asr", "speech-recognition", "transcription", "sensevoice", "paraformer", "whisper"]
+dependencies = [
+    "numpy>=1.26",
+    "rapidfuzz>=3",
+    "sherpa-onnx>=1.11",
+]
+
+[project.optional-dependencies]
+paraformer-torch = [
+    "funasr>=1.4",
+    "modelscope>=1.35",
+    "torch>=2.1",
+    "torchaudio>=2.1",
+]
+# Whisper 引擎只需要 faster-whisper（WhisperX 的转写核心，轻量）。
+whisper = ["faster-whisper>=1.0"]
+# 完整 WhisperX：额外提供词级强制对齐与说话人分离，依赖较重。
+whisperx = [
+    "faster-whisper>=1.0",
+    "whisperx>=3.3",
+]
+
+[project.scripts]
+audio-transcript = "audio_transcript.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "audio_transcript.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["audio_transcript*"]
+
+[tool.setuptools.package-data]
+audio_transcript = ["web/*.html", "*.txt"]
