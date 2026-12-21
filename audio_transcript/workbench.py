@@ -1,6 +1,8 @@
 """Local transcription and QA workbench. Run: python -m audio_transcript."""
 
 import argparse
+import errno
+import socket
 import base64
 import hashlib
 import hmac
@@ -711,14 +713,34 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(405, {"error": "不支持此操作"})
 
 
-class LanServer(ThreadingHTTPServer):
+class WorkbenchServer(ThreadingHTTPServer):
+    # Windows SO_REUSEADDR lets unrelated workbench copies receive the same requests.
+    if os.name == "nt":
+        allow_reuse_address = False
+
+        def server_bind(self):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            super().server_bind()
+
+
+def local_server(port, *, auto=False):
+    try:
+        return WorkbenchServer(("127.0.0.1", port), Handler)
+    except OSError as exc:
+        if not auto or (exc.errno != errno.EADDRINUSE and getattr(exc, "winerror", None) not in (10013, 10048)):
+            raise
+        print(f"端口 {port} 已被占用，正在为本次启动分配独立端口。", flush=True)
+        return WorkbenchServer(("127.0.0.1", 0), Handler)
+
+
+class LanServer(WorkbenchServer):
     def verify_request(self, request, client_address):
         return ipaddress.ip_address(client_address[0]) in self.lan_network
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--port", type=int, help="本机端口（默认 8766）")
     parser.add_argument("--open", action="store_true", help="打开默认浏览器")
     parser.add_argument("--lan", type=ipaddress.IPv4Interface, metavar="IP/PREFIX",
                         help="在指定私有 IPv4 网卡上为同子网启用口令访问")
@@ -733,7 +755,8 @@ def main():
         shutil.copytree(demo, AUDIO_DIR)
     if not shutil.which("ffmpeg"):
         print("未找到 FFmpeg，新转录需要将 FFmpeg 加入 PATH。")
-    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+    auto = args.open and not args.lan and args.port is None
+    with local_server(8766 if args.port is None else args.port, auto=auto) as server:
         lan = None
         if args.lan:
             lan = LanServer((str(args.lan.ip), server.server_port), Handler)

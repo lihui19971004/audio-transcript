@@ -49,3 +49,14 @@ class UploadTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "音轨"):
             import_recording(self.folder, "silent.mp4", io.BytesIO(data), len(data))
         self.assertEqual(list(self.folder.iterdir()), [])
+
+
+class WorkbenchPortTests(unittest.TestCase):
+    def test_second_launch_cannot_share_first_listener(self):
+        from audio_transcript.workbench import local_server
+        with local_server(0) as first:
+            with self.assertRaises(OSError):
+                with local_server(first.server_port):
+                    pass
+            with local_server(first.server_port, auto=True) as second:
+                self.assertNotEqual(first.server_port, second.server_port)
